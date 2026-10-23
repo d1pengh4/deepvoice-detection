@@ -1,0 +1,37 @@
+# Baseline config for the 5-output multi-task detector (Dacon 236749).
+# Tune after establishing the leave-one-generator-out unseen baseline.
+
+# --- data ---
+manifest: data/manifest.csv          # built via src.dataset.build_manifest_from_dirs (+ component labels)
+holdout_generator: xtts              # leave-one-generator-out for UNSEEN validation
+rir_dir: data/rir_noise/rir
+noise_dir: data/rir_noise/noise
+dur_s: 4.0                           # 4.04s (64600 @16k) at inference; 4.0 crop at train
+
+# --- shared speech model ---
+backbone: facebook/wav2vec2-xls-r-300m   # or microsoft/wavlm-base-plus ; "stub" for offline test
+emb_dim: 256
+freeze_ssl: true                     # frozen is best for small labelled data (docs/RESEARCH.md)
+trainable_last_n: 0                   # unfreeze top-N SSL layers; prefer LoRA later
+# lora_rank: 0                        # (Phase C) low-rank adaptation instead of unfreezing
+
+# --- music branch (MUSIC_FAKE, 27% — the key edge; null = reuse shared emb placeholder) ---
+music_backbone: null                  # e.g. m-a-p/MERT-v1-330M  (Phase B)
+music_emb_dim: 256
+
+# --- optim ---
+epochs: 20
+batch_size: 8                         # raise on cloud GPU; small for MPS/T4
+lr: 1.0e-4
+weight_decay: 1.0e-4
+grad_clip: 5.0
+
+# --- runtime ---
+num_workers: 4
+log_every: 20
+out_dir: runs/base
+
+# --- inference / submission (see src/infer.py) ---
+seg_samples: 64600                    # 4.04s segment, segment-max aggregation
+infer_fp16: true
+demucs_gate_music_present: 0.5        # (Phase D) only separate when MUSIC_PRESENT > this

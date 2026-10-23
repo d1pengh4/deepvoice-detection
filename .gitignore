@@ -1,0 +1,22 @@
+# Large / regenerable artifacts
+_workspace/
+data/
+val/
+*.zip
+*.npz
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local tooling & chat transcripts
+.claude/
+.mcp.json
+CLAUDE.md
+codex.txt
+export.txt
+powerclaude.txt

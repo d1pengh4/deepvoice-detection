@@ -1,0 +1,24 @@
+# Core
+torch>=2.2
+torchaudio>=2.2
+transformers>=4.40
+numpy
+scipy
+pyyaml
+tqdm
+pandas
+scikit-learn
+
+# Audio
+librosa
+soundfile
+audiomentations        # noise/RIR/gain augmentation
+pedalboard             # fast codec-ish effects (optional)
+
+# Source separation (optional, music path)
+# demucs
+
+# TTS/VC data generation (run in separate envs to avoid conflicts)
+# TTS                   # coqui XTTS
+# f5-tts
+# so-vits-svc / RVC     # voice conversion (external repos)

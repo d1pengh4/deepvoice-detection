@@ -1,0 +1,41 @@
+# Multi-SSL ensemble config (Dacon 236749) — src/model_multissl.py + features_multissl.py
+# Frozen-feature cache → train light heads. Heterogeneous speech front-end + MERT music.
+# NOTE (docs/PROGRESS.md): use this as an ENSEMBLE MEMBER blended with the fine-tuned
+# XLS-R+AASIST detector, not a standalone submission. Judge only on unseen holdout EER.
+
+# --- heterogeneous speech backbones (frozen, features cached once) ---
+speech_backbones:
+  - facebook/wav2vec2-xls-r-300m      # multilingual SSL
+  - microsoft/wavlm-base-plus         # artefact-sensitive SSL
+  - speechbrain/spkrec-ecapa-voxceleb # ECAPA-TDNN speaker embedding (orthogonal view)
+fusion: concat                        # "concat" (default) or "mean"
+hid: 256                              # tower / shared-embedding width
+dropout: 0.3                          # regularise the small head (overfit wobble)
+
+# --- music branch (MUSIC_FAKE 27% — the edge; null = placeholder on shared emb) ---
+music_backbone: m-a-p/MERT-v1-330M    # 24 kHz; features cached like the speech SSLs
+
+# --- data (built via src/data/build_dataset.py inside the colab script) ---
+n_speech: 400                         # real speech clips (ASVspoof + Korean when available)
+n_music: 200                          # real music clips
+n_mix: 300                            # program-mixed 5-output-labelled clips
+n_musicgen: 100                       # real AI music (MusicGen) — split train/val
+holdout_generator: griffinlim         # leave-one-generator-out for UNSEEN validation
+seg_samples: 64600                    # 4.04 s @16k, segment-max aggregation
+expected_sr_music: 24000              # MERT resample target
+
+# --- augmentation (src/augment.py hard_cascade) ---
+augment: hard                         # "hard" = random 3-5 op stack ; "default" = fixed 4-op
+rir_dir: data/rir_noise/rir
+noise_dir: data/rir_noise/noise
+
+# --- optim (heads only ~ few hundred K params) ---
+epochs: 40
+batch_size: 64
+lr: 1.0e-3
+weight_decay: 5.0e-4
+grad_clip: 5.0
+
+# --- runtime / output ---
+device: cuda
+out_ckpt: models_robust/multissl_best.pt
